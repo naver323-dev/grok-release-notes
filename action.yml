@@ -1,0 +1,94 @@
+name: 'Grok Release Notes'
+description: 'Write categorized, human-friendly release notes from merged pull requests and commits, powered by xAI Grok.'
+author: 'naver323-dev'
+branding:
+  icon: 'book-open'
+  color: 'gray-dark'
+
+inputs:
+  xai-api-key:
+    description: 'Your xAI API key (store it as a secret, e.g. secrets.XAI_API_KEY). When empty, the step is skipped without failing.'
+    required: false
+    default: ''
+  github-token:
+    description: 'Token used to read history and update the release. Needs contents: write (contents: read with update-release: false).'
+    required: false
+    default: ${{ github.token }}
+  model:
+    description: 'Grok model to use.'
+    required: false
+    default: 'grok-4.3'
+  language:
+    description: 'Language for the notes, e.g. English or Korean.'
+    required: false
+    default: 'English'
+  tag:
+    description: 'Tag to write notes for. Defaults to the release or pushed tag from the event.'
+    required: false
+    default: ''
+  previous-tag:
+    description: 'Tag to compare against. Defaults to the previous version (semver order) or previous release.'
+    required: false
+    default: ''
+  include-prereleases:
+    description: 'Allow a prerelease to be picked as the previous tag for a stable release.'
+    required: false
+    default: 'false'
+  update-release:
+    description: 'Write the notes into the GitHub release for the tag. Text you wrote yourself is kept; the notes go between markers.'
+    required: false
+    default: 'true'
+  create-release:
+    description: 'If no release exists for the tag: false (do nothing), draft, or true (publish one).'
+    required: false
+    default: 'false'
+  include-contributors:
+    description: 'Add a contributors section.'
+    required: false
+    default: 'true'
+  instructions:
+    description: 'Extra instructions, e.g. "Mention the affected package for each change."'
+    required: false
+    default: ''
+  max-commits:
+    description: 'Maximum number of commits to read.'
+    required: false
+    default: '250'
+  max-prs:
+    description: 'Maximum number of pull requests to read.'
+    required: false
+    default: '100'
+  max-output-tokens:
+    description: 'Maximum tokens Grok may generate.'
+    required: false
+    default: '8000'
+  reasoning-effort:
+    description: 'Optional reasoning effort passed to the model (supported values depend on the model).'
+    required: false
+    default: ''
+  api-base-url:
+    description: 'Base URL of the xAI API.'
+    required: false
+    default: 'https://api.x.ai/v1'
+  dry-run:
+    description: 'Only print the notes and set outputs; do not touch the release.'
+    required: false
+    default: 'false'
+
+outputs:
+  skipped:
+    description: '"true" when no notes were generated.'
+  notes:
+    description: 'The generated release notes (Markdown).'
+  notes-file:
+    description: 'Path to a file containing the notes.'
+  previous-tag:
+    description: 'The tag the release was compared against.'
+  release-id:
+    description: 'ID of the release that was updated or created.'
+  release-url:
+    description: 'URL of the release that was updated or created.'
+
+runs:
+  using: 'node24'
+  main: 'src/index.js'

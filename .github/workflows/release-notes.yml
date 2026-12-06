@@ -1,0 +1,18 @@
+# Dogfooding: this repository writes its own release notes with the action in this repo.
+name: Release Notes
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./
+        with:
+          xai-api-key: ${{ secrets.XAI_API_KEY }}
